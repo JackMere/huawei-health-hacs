@@ -1,0 +1,15 @@
+{
+  "domain": "huawei_health",
+  "name": "Huawei Health",
+  "codeowners": [
+    "@and7ey",
+    "@JackMere"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/JackMere/huawei-health-hacs",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/JackMere/huawei-health-hacs/issues",
+  "requirements": [],
+  "version": "1.0.9"
+}
