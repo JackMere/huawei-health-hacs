@@ -1,0 +1,118 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "在浏览器里登录华为账号",
+        "description": "整个过程不需要运动健康 App：云端会在浏览器里完成一次普通华为账号登录后签发令牌。只有「同意授权」这一步需要你手动点，其余都由集成自己完成。\n\n**第 1 步：用普通浏览器打开下面这个登录页**（Chrome、Edge 都可以）：\n\n[{authorize_url}]({authorize_url})\n\n**第 2 步：把浏览器切成手机模式。** 授权页上的「允许」按钮只响应触摸，鼠标点没有反应。\n\n1. 按 **F12**（或 **Ctrl+Shift+I**）打开开发者工具。\n2. 按 **Ctrl+Shift+M** 切换到设备模拟（开发者工具面板左上角的手机图标）。\n3. 在出现的工具栏里选 **iPhone 12 Pro** 或 **Pixel 7**，然后点刷新按钮。\n4. 页面会变成手机布局，滑到底部按「允许」。\n\n**第 3 步：回到这里**，在下一步里粘贴浏览器停下来的那个地址。\n\n完整图文步骤：{docs}"
+      },
+      "code": {
+        "title": "粘贴带 code 的地址",
+        "description": "**code 在哪。** 按下「允许」后，浏览器会尝试打开 `hms://redirect_url?code=...` 这样的链接，但打不开——电脑上没有程序注册这个协议。Chrome 会在控制台报一行错，那一行就是要的东西：\n\n```\nFailed to launch 'hms://redirect_url?code=EQFEAQNaOARz0K1p%2BmR7sT4uVwXyZ0...%3D%3D&state=9f2c1ab7' because the scheme does not have a registered handler.\n```\n\n1. 在开发者工具里切到 **Console（控制台）** 标签。\n2. 找到以 `Failed to launch 'hms://redirect_url?code=` 开头的那一行。\n3. 整行复制——前后的 `Failed to launch` 和 `because the scheme...` 都没关系，集成会自动把 code 抠出来。地址栏里的 `hms://redirect_url?code=...` 也可以。\n4. 粘贴到下面，点提交。\n\ncode 只能用一次，几分钟内有效。如果被拒绝，从第 1 步重新打开登录页再来一遍。"
+      },
+      "reauth_confirm": {
+        "title": "需要重新登录",
+        "description": "**{account}** 的会话已经无法续期：刷新令牌过期了（华为只给 180 天），或者在别处退出了登录。\n\n不需要删除任何东西：在浏览器里重新登录一次，集成会把新令牌写回同一个条目，历史数据和传感器设置都保留。\n\n**第 1 步** 打开登录页：[{authorize_url}]({authorize_url})\n\n**第 2 步** 在开发者工具里打开手机模式（**F12**，再按 **Ctrl+Shift+M**），否则「允许」按钮点不动。\n\n**第 3 步** 从控制台复制 `Failed to launch 'hms://redirect_url?code=...'` 那一行，粘贴到下一步。\n\n详细说明：{docs}"
+      }
+    },
+    "abort": {
+      "already_configured": "这个华为账号已经添加过了。",
+      "reauth_successful": "完成：令牌已刷新，账号已重新加载。",
+      "unsupported_import": "不支持 YAML 配置，请在「设备与服务」里添加账号。"
+    },
+    "error": {
+      "no_code": "这段文本里没有 code：请粘贴形如 hms://redirect_url?code=... 的地址。",
+      "invalid_code": "华为拒绝了这个 code：已用过、已过期，或登录的是另一个账号。请重新打开登录页再来一次。",
+      "cannot_connect": "连不上华为云端，请检查网络后重试。",
+      "unknown": "未知错误，详情见 Home Assistant 日志。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "账号设置",
+        "description": "每个账号单独配置，改完立即生效，不需要重启 Home Assistant。",
+        "data": {
+          "update_interval": "轮询间隔（分钟）",
+          "history_days": "保留多少天的每日数据",
+          "workout_days": "往前查多少天的运动记录",
+          "enable_workouts": "读取运动记录（getSportsDataByTime）",
+          "enable_health_metrics": "读取心率、睡眠、压力、体重体脂",
+          "device_code": "指定某一台设备的 deviceCode（0 = 整个账号）"
+        },
+        "data_description": {
+          "update_interval": "小于 5 分钟没有意义：只有手表或手机同步后，云端才会更新。",
+          "history_days": "影响每日传感器；取到 30 天也只是一次请求。",
+          "workout_days": "运动记录按 10 天分段读取（云端硬限制），30 天就是三次请求。",
+          "device_code": "/profile/device/getBindDevice 会列出所有 code。填手表 code 可把每日数据限制在该设备。",
+          "enable_health_metrics": "没有能测心率/睡眠的设备时可以关掉；体重体脂也走这个开关。",
+          "enable_workouts": "从不记录运动就关掉：能省掉最慢的一次请求。"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "steps": { "name": "今日步数" },
+      "distance": { "name": "今日距离" },
+      "calories": { "name": "今日消耗" },
+      "activity_duration": { "name": "今日活动时长" },
+      "walking_duration": { "name": "今日步行时长" },
+      "active_hours": { "name": "今日活动小时数" },
+      "moderate_high_intensity_minutes": { "name": "今日中高强度分钟" },
+      "step_goal": { "name": "步数目标" },
+      "resting_heart_rate": { "name": "静息心率" },
+      "heart_rate": { "name": "心率" },
+      "max_heart_rate": { "name": "今日最高心率" },
+      "min_heart_rate": { "name": "今日最低心率" },
+      "sleep_duration": { "name": "睡眠时长" },
+      "sleep_deep": { "name": "深睡" },
+      "sleep_rem": { "name": "快速眼动（REM）" },
+      "sleep_light": { "name": "浅睡" },
+      "sleep_awake": { "name": "夜间清醒" },
+      "sleep_score": { "name": "睡眠得分" },
+      "sleep_efficiency": { "name": "睡眠效率" },
+      "sleep_hrv": { "name": "睡眠 HRV" },
+      "sleep_spo2": { "name": "睡眠血氧" },
+      "stress": { "name": "压力" },
+      "stress_last": { "name": "压力（最近一次）" },
+      "last_activity": {
+        "name": "最近运动",
+        "state": {
+          "stairs": "爬楼",
+          "hill": "爬山 / 越野",
+          "cycling": "骑行",
+          "running": "跑步",
+          "walking": "步行",
+          "deep_sleep": "深睡",
+          "light_sleep": "浅睡",
+          "awake": "清醒",
+          "swimming": "游泳",
+          "other": "其他",
+          "unknown": "未知类型"
+        }
+      },
+      "last_activity_duration": { "name": "最近运动时长" },
+      "last_activity_distance": { "name": "最近运动距离" },
+      "last_activity_calories": { "name": "最近运动消耗" },
+      "workouts": { "name": "周期内运动次数" },
+      "relogin_in": { "name": "距重新登录剩余天数" },
+      "weight": { "name": "体重" },
+      "body_fat_pct": { "name": "体脂率" },
+      "body_fat_kg": { "name": "脂肪量" },
+      "bmi": { "name": "BMI" },
+      "visceral_fat": { "name": "内脏脂肪等级" },
+      "muscle_mass_kg": { "name": "肌肉量" },
+      "skeletal_muscle_kg": { "name": "骨骼肌量" },
+      "bone_salt_kg": { "name": "骨盐量" },
+      "bmr_kcal": { "name": "基础代谢" },
+      "body_score": { "name": "身体得分" },
+      "body_age": { "name": "身体年龄" },
+      "protein_pct": { "name": "蛋白质率" },
+      "water_pct": { "name": "水分率" },
+      "water_kg": { "name": "水分量" },
+      "impedance": { "name": "生物电阻抗" },
+      "height_cm": { "name": "身高" },
+      "scale_heart_rate": { "name": "称重时心率" }
+    }
+  }
+}
